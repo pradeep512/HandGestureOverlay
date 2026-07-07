@@ -95,13 +95,20 @@ class HandTracker:
             )
         )
         self._start = time.monotonic()
+        self._last_timestamp_ms = -1
 
     def read(self) -> HandFrame | None:
         bgr, seq = self._grabber.latest(self._last_seq)
         if bgr is None or seq == self._last_seq:
             return None
         self._last_seq = seq
-        timestamp_ms = int((time.monotonic() - self._start) * 1000)
+        # detect_for_video requires *strictly* increasing timestamps; integer
+        # truncation can yield the same millisecond twice, so enforce it.
+        timestamp_ms = max(
+            int((time.monotonic() - self._start) * 1000),
+            self._last_timestamp_ms + 1,
+        )
+        self._last_timestamp_ms = timestamp_ms
 
         mirrored = cv2.flip(bgr, 1)
         rgb = cv2.cvtColor(mirrored, cv2.COLOR_BGR2RGB)
