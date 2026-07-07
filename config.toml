@@ -16,8 +16,10 @@ cursor_hand = "right"
 # frame so screen edges are reachable without straining to the camera's
 # field-of-view limits.
 # Tune these if the sweep feels too large (shrink the box) or too twitchy
-# (grow the box). Keep it roughly screen-shaped.
-active_region = { left = 0.30, top = 0.30, right = 0.70, bottom = 0.65 }
+# (grow the box). Keep it roughly screen-shaped. The box sits low in the
+# frame so the hand controls the cursor from near the table, without
+# raising the arm to camera level.
+active_region = { left = 0.35, top = 0.50, right = 0.68, bottom = 0.85 }
 
 # One Euro Filter tuning. Lower min_cutoff = more stable when still;
 # higher beta = less lag when moving fast. Defaults chosen by parameter

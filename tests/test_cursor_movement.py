@@ -103,3 +103,23 @@ class TestJitterStability:
         actions = drive(engine, [(0.5, 0.5)] * 60)
         # After settling, identical positions emit no redundant MoveCursor.
         assert len(actions) < 10
+
+
+class TestTeleportGate:
+    def test_single_frame_spurious_detection_never_moves_cursor(self, engine):
+        """A one-frame hallucinated hand far from the real one must not
+        teleport the cursor."""
+        steady = [(0.5, 0.5)] * 20
+        actions = drive(engine, steady + [(0.9, 0.1)] + steady)
+        for a in actions:
+            assert abs(a.x - 960) < 50 and abs(a.y - 540) < 50
+
+    def test_sustained_jump_is_followed_after_one_frame(self, engine):
+        """A genuine instant relocation (gate held one frame, then confirmed)
+        must reach the new position."""
+        actions = drive(engine, [(0.4, 0.4)] * 10 + [(0.65, 0.6)] * 20)
+        final = actions[-1]
+        # (0.65, 0.6) in region {0.35..0.68 x isn't the test config} — the
+        # test config region is 0.2..0.8 / 0.25..0.75: u=(0.65-0.2)/0.6=0.75
+        assert abs(final.x - round(0.75 * 1919)) <= 2
+        assert abs(final.y - round(0.70 * 1079)) <= 2

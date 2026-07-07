@@ -35,6 +35,12 @@ class GestureEngine:
         self._filter_x = OneEuroFilter(config.one_euro_min_cutoff, config.one_euro_beta)
         self._filter_y = OneEuroFilter(config.one_euro_min_cutoff, config.one_euro_beta)
         self._last_emitted: tuple[int, int] | None = None
+        self._last_raw: tuple[float, float] | None = None
+        self._jump_candidate: tuple[float, float] | None = None
+
+    # A fingertip cannot plausibly move farther than this (normalized frame
+    # units) in one frame; larger jumps are misdetections unless they persist.
+    _TELEPORT_DISTANCE = 0.10
 
     def process(self, frame: HandFrame) -> list[Action]:
         cursor_hand = frame.hand(self._config.cursor_hand)
@@ -43,6 +49,10 @@ class GestureEngine:
             return []
 
         tip = cursor_hand.landmarks[INDEX_TIP]
+        raw = (tip.x, tip.y)
+        if not self._pass_teleport_gate(raw):
+            return []
+
         fx = self._filter_x.apply(tip.x, frame.timestamp_ms)
         fy = self._filter_y.apply(tip.y, frame.timestamp_ms)
 
@@ -51,6 +61,25 @@ class GestureEngine:
             return []
         self._last_emitted = (x, y)
         return [MoveCursor(x, y)]
+
+    def _pass_teleport_gate(self, raw: tuple[float, float]) -> bool:
+        """Reject single-frame teleports (spurious detections). A jump beyond
+        _TELEPORT_DISTANCE is held until a second consecutive sample lands
+        near it — real fast movement passes with one frame of delay, a
+        one-frame hallucination never reaches the cursor."""
+        if self._last_raw is not None and _dist(raw, self._last_raw) > self._TELEPORT_DISTANCE:
+            if (
+                self._jump_candidate is not None
+                and _dist(raw, self._jump_candidate) <= self._TELEPORT_DISTANCE
+            ):
+                self._jump_candidate = None  # confirmed: genuinely moved
+            else:
+                self._jump_candidate = raw
+                return False
+        else:
+            self._jump_candidate = None
+        self._last_raw = raw
+        return True
 
     def _map_to_monitor(self, fx: float, fy: float) -> tuple[int, int]:
         """Active Region (mirrored-frame coords) -> monitor pixels, clamped.
@@ -70,3 +99,7 @@ class GestureEngine:
 
 def _clamp01(value: float) -> float:
     return max(0.0, min(1.0, value))
+
+
+def _dist(a: tuple[float, float], b: tuple[float, float]) -> float:
+    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5

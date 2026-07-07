@@ -18,7 +18,7 @@ from .actions import Action, MoveCursor
 class CursorGlide:
     """Wraps an injector; intercepts MoveCursor into an eased 60Hz stream."""
 
-    def __init__(self, injector, tick_hz: float = 60.0, approach: float = 0.35) -> None:
+    def __init__(self, injector, tick_hz: float = 60.0, approach: float = 0.55) -> None:
         self._injector = injector
         self._tick_s = 1.0 / tick_hz
         self._approach = approach
