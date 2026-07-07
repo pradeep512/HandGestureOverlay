@@ -20,3 +20,8 @@ Thumbs.db
 # Env
 .env
 *.log
+
+# Python
+.venv/
+models/
+.pytest_cache/

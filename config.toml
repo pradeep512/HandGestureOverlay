@@ -1,0 +1,24 @@
+# HandGestureOverlay configuration.
+# All tunables live here; there is no settings UI.
+
+[camera]
+# OpenCV camera index. 0 is usually the built-in webcam.
+index = 0
+
+[hands]
+# Which physical hand drives the pointer ("right" or "left").
+# The other hand becomes the Command Hand.
+cursor_hand = "right"
+
+[cursor]
+# Active Region: the sub-rectangle of the (mirrored) camera frame that maps
+# onto the screen. Normalized 0..1 frame coordinates. Smaller than the full
+# frame so screen edges are reachable without straining to the camera's
+# field-of-view limits.
+active_region = { left = 0.20, top = 0.25, right = 0.80, bottom = 0.75 }
+
+# One Euro Filter tuning. Lower min_cutoff = more stable when still;
+# higher beta = less lag when moving fast. Defaults chosen by parameter
+# sweep: ~1.3px jitter when still, <1px lag on a fast sweep.
+one_euro_min_cutoff = 0.15
+one_euro_beta = 5.0
