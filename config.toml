@@ -15,7 +15,9 @@ cursor_hand = "right"
 # onto the screen. Normalized 0..1 frame coordinates. Smaller than the full
 # frame so screen edges are reachable without straining to the camera's
 # field-of-view limits.
-active_region = { left = 0.20, top = 0.25, right = 0.80, bottom = 0.75 }
+# Tune these if the sweep feels too large (shrink the box) or too twitchy
+# (grow the box). Keep it roughly screen-shaped.
+active_region = { left = 0.30, top = 0.30, right = 0.70, bottom = 0.65 }
 
 # One Euro Filter tuning. Lower min_cutoff = more stable when still;
 # higher beta = less lag when moving fast. Defaults chosen by parameter

@@ -117,9 +117,15 @@ class HandTracker:
 
         hands = []
         for handedness_list, landmark_list in zip(result.handedness, result.hand_landmarks):
+            # MediaPipe's handedness assumes an unmirrored image; our frames
+            # are flipped for Mirror Mode, so the label comes back inverted.
+            # Invert it so Hand.handedness is the user's physical hand
+            # (verified empirically against a live user).
+            label = handedness_list[0].category_name.lower()
+            physical = Handedness.LEFT if label == "right" else Handedness.RIGHT
             hands.append(
                 Hand(
-                    handedness=Handedness(handedness_list[0].category_name.lower()),
+                    handedness=physical,
                     landmarks=tuple(Landmark(lm.x, lm.y, lm.z) for lm in landmark_list),
                 )
             )
